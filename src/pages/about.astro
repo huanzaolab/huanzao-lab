@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config';
+const { contact } = siteConfig;
+---
+
+<BaseLayout title="关于" description="关于焕造实验室 HUANZAO LAB：独立设计，认真造物。做人民的工程师——你提需求，我来造。">
+  <div class="container">
+    <section class="detail-head">
+      <h1>关于{siteConfig.name}</h1>
+      <p class="lead">{siteConfig.nameEn} · {siteConfig.slogan}</p>
+    </section>
+
+    <section class="block">
+      <div class="section-head"><h2>我们在做什么</h2></div>
+      <p class="lead">
+        焕造实验室是一个独立硬件产品工作室。这里展示我们设计的产品，
+        提供齐全的资料下载，也公开每个产品的开发过程。
+        参数以实测为准，文档和版本记录公开。
+      </p>
+      <p class="lead">
+        我们也开了一个<a href="/ideas">想法墙</a>：{siteConfig.ideasSlogan}。
+        任何人都可以提出产品想法，票数达到门槛，我们就认真评估并开发。
+      </p>
+    </section>
+
+    <section class="block">
+      <div class="section-head"><h2>做事原则</h2></div>
+      <ul>
+        <li><strong>参数只说实测的</strong>：设计目标和实测结果分开写，不拿目标冒充结果。</li>
+        <li><strong>资料和产品一起交付</strong>：手册、规格、固件、版本说明，缺一不算完成。</li>
+        <li><strong>阶段如实标注</strong>：概念、原型、工程样机、Beta、正式发布，不夸大进度。</li>
+        <li><strong>听用户的</strong>：想法墙的票数和评论，是我们决定做什么产品的重要依据。</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <div class="section-head"><h2>联系方式</h2></div>
+      <ul>
+        <li>邮箱：{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : '待公布'}</li>
+        <li>GitHub：{contact.github ? <a href={contact.github}>{contact.github}</a> : '待公布'}</li>
+        <li>B 站：{contact.bilibili ? <a href={contact.bilibili}>{contact.bilibili}</a> : '待公布'}</li>
+      </ul>
+      <p class="lead">产品问题、想法建议，欢迎通过以上渠道或想法墙评论区联系。</p>
+    </section>
+
+    <p style="margin-top: 48px">by {siteConfig.author}</p>
+  </div>
+</BaseLayout>

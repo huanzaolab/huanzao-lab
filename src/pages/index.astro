@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import IdeaCard from '../components/IdeaCard.astro';
+import { siteConfig } from '../config';
+import { products } from '../data/products';
+import { ideas } from '../data/ideas';
+
+const featured = products.find((p) => p.featured) ?? products[0];
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout>
+  <div class="container">
+    <section class="hero">
+      <div class="eyebrow">{siteConfig.nameEn}</div>
+      <h1>{siteConfig.name}</h1>
+      <p class="slogan">{siteConfig.slogan}。独立硬件产品的展示站与资料站：产品、资料和开发过程都在这里公开。</p>
+      <div class="hero-actions">
+        <a class="btn" href="/products">查看产品中心</a>
+        <a class="btn secondary" href="/ideas">去想法墙提需求</a>
+      </div>
+    </section>
+
+    {featured && (
+      <section class="block" aria-label="主推产品">
+        <div class="featured">
+          <div class="product-visual" aria-hidden="true">{featured.model}<br />筹备中</div>
+          <div>
+            <span class="tag">{featured.stage}</span>
+            {featured.placeholder && <span class="tag warn">占位 · 筹备中</span>}
+            <h2 style="margin: 12px 0 8px">
+              <span class="mono">{featured.model}</span> {featured.name}
+            </h2>
+            <p class="lead">{featured.tagline}</p>
+            <p>
+              <a class="btn" href={`/products/${featured.slug}`}>查看产品详情</a>
+            </p>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class="block" aria-label="产品线">
+      <div class="section-head">
+        <h2>产品线</h2>
+        <a class="more" href="/products">全部产品 →</a>
+      </div>
+      <div class="card-grid">
+        {products.map((product) => <ProductCard product={product} />)}
+      </div>
+    </section>
+
+
+    <section class="block" aria-label="想法墙">
+      <div class="section-head">
+        <h2>想法墙</h2>
+        <a class="more" href="/ideas">全部想法 →</a>
+      </div>
+      <p class="lead">
+        {siteConfig.ideasSlogan}。提出产品想法，其他人评论、投票：
+        30 票做可行性分析，100 票开发原型，300 票考虑小批量。
+      </p>
+      <div class="card-grid">
+        {ideas.map((idea) => <IdeaCard idea={idea} />)}
+      </div>
+    </section>
+
+    <section class="block" aria-label="最新博客">
+      <div class="section-head">
+        <h2>最新博客</h2>
+        <a class="more" href="/blog">全部文章 →</a>
+      </div>
+      <div class="post-list">
+        {posts.map((post) => (
+          <article class="post-item">
+            <div class="post-meta">
+              <span>{fmt(post.data.pubDate)}</span>
+              <span>{post.data.category}</span>
+            </div>
+            <h3><a href={`/blog/${post.id}`}>{post.data.title}</a></h3>
+            <p>{post.data.description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

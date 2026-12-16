@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IdeaCard from '../../components/IdeaCard.astro';
+import { siteConfig } from '../../config';
+import { ideas, voteMilestones } from '../../data/ideas';
+
+const sorted = [...ideas].sort((a, b) => b.votes - a.votes);
+---
+
+<BaseLayout title="想法墙" description="焕造实验室想法墙：做人民的工程师——你提需求，我来造。提出产品想法，评论投票，达到门槛就开发。">
+  <div class="container">
+    <section class="detail-head">
+      <h1>想法墙</h1>
+      <p class="lead">
+        {siteConfig.ideasSlogan}。任何人都可以提出产品想法，其他人评论、投票。
+        当前为示例想法，票数为示例数据；正式计票以 GitHub Discussion 的 👍 反应数为准。
+      </p>
+      <ul class="standards">
+        {voteMilestones.map((m) => (
+          <li><span class="check mono">{m.votes} 票</span>{m.label}</li>
+        ))}
+      </ul>
+      <p class="lead" style="margin-top: 16px">
+        前提：技术可行、成本合理、安全合法、不侵犯他人权益。
+        详细规则见博客《<a href="/blog/ideas-wall-rules">想法墙规则：你提需求，我来造</a>》。
+      </p>
+    </section>
+
+    <section class="block">
+      <div class="section-head"><h2>征集中的想法</h2></div>
+      <div class="card-grid">
+        {sorted.map((idea) => <IdeaCard idea={idea} />)}
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="notice">
+        <p><strong>想提出你的想法？</strong></p>
+        <p>
+          提交入口筹备中。先把想法写清楚三件事：谁在什么场景下遇到了什么问题、
+          你期望的解决方式、可接受的价格。入口开放后即可提交，审核后上墙。
+        </p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { products } from '../data/products';
+---
+
+<BaseLayout title="资料下载" description="焕造实验室资料下载中心：数据手册、用户手册、固件与版本说明，按产品与版本汇总。">
+  <div class="container">
+    <section class="detail-head">
+      <h1>资料下载</h1>
+      <p class="lead">
+        全部产品资料按产品自动汇总，每份文件标注类型、版本号、发布日期与大小。
+        标注“筹备中”的条目为占位，正式资料发布后在此更新。
+      </p>
+    </section>
+
+    {products.map((product) => (
+      <section class="block">
+        <div class="section-head">
+          <h2>
+            <span class="mono">{product.model}</span> {product.name}
+          </h2>
+          <a class="more" href={`/products/${product.slug}`}>产品详情 →</a>
+        </div>
+        <div class="table-scroll">
+          <table class="downloads">
+            <thead>
+              <tr><th>文件</th><th>类型</th><th>版本</th><th>日期</th><th>大小</th><th></th></tr>
+            </thead>
+            <tbody>
+              {product.downloads.map((file) => (
+                <tr>
+                  <td>{file.name}</td>
+                  <td>{file.type}</td>
+                  <td class="mono">{file.version}</td>
+                  <td class="mono">{file.date}</td>
+                  <td class="mono">{file.size}</td>
+                  <td>
+                    {file.url === '#'
+                      ? <span class="tag warn">筹备中</span>
+                      : <a href={file.url}>下载</a>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

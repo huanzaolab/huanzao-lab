@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { products } from '../../data/products';
+---
+
+<BaseLayout title="产品中心" description="焕造实验室产品中心：独立设计的硬件产品，阶段、规格与资料一目了然。">
+  <div class="container">
+    <section class="detail-head">
+      <h1>产品中心</h1>
+      <p class="lead">
+        每个产品都标注当前阶段：概念 / 原型 / 工程样机 / Beta / 正式发布。
+        还在尝试阶段的想法先放在博客和想法墙，做出实物后再进产品区。
+      </p>
+    </section>
+    <section class="block">
+      <div class="card-grid">
+        {products.map((product) => <ProductCard product={product} />)}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

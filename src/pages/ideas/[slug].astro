@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Giscus from '../../components/Giscus.astro';
+import { ideas, type Idea } from '../../data/ideas';
+
+export function getStaticPaths() {
+  return ideas.map((idea) => ({
+    params: { slug: idea.slug },
+    props: { idea },
+  }));
+}
+
+interface Props { idea: Idea }
+const { idea } = Astro.props;
+const target = 100;
+const pct = Math.min(100, Math.round((idea.votes / target) * 100));
+---
+
+<BaseLayout title={idea.title} description={idea.problem}>
+  <div class="container">
+    <section class="detail-head">
+      <span class="tag">{idea.status}</span>
+      {idea.example && <span class="tag warn">示例想法</span>}
+      <h1>{idea.title}</h1>
+      <p class="lead">提案人：{idea.proposer}</p>
+      <div class="progress" role="progressbar" aria-valuenow={idea.votes} aria-valuemin="0" aria-valuemax={target}>
+        <span style={`width: ${pct}%`}></span>
+      </div>
+      <div class="vote-meta">
+        <span>{idea.votes} 票{idea.example ? '（示例数据）' : ''}</span>
+        <span>30 票可行性分析 · 100 票开发原型 · 300 票考虑小批量</span>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="block">
+        <div class="section-head"><h2>问题</h2></div>
+        <p class="lead">{idea.problem}</p>
+      </section>
+      <section class="block">
+        <div class="section-head"><h2>使用场景</h2></div>
+        <p class="lead">{idea.scenario}</p>
+      </section>
+    </div>
+
+    <section class="block">
+      <div class="section-head"><h2>初步设想</h2></div>
+      <p class="lead">{idea.proposal}</p>
+    </section>
+
+    <Giscus discussionUrl={idea.discussionUrl} />
+
+    <p style="margin-top: 40px"><a href="/ideas">← 返回想法墙</a></p>
+  </div>
+</BaseLayout>

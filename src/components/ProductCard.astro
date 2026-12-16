@@ -1,0 +1,23 @@
+---
+import type { Product } from '../data/products';
+
+interface Props { product: Product }
+const { product } = Astro.props;
+---
+
+<article class="card">
+  <div class="product-visual" aria-hidden="true">{product.model}</div>
+  <div>
+    <span class="tag">{product.stage}</span>
+    {product.placeholder && <span class="tag warn">占位 · 筹备中</span>}
+  </div>
+  <h3>
+    <a href={`/products/${product.slug}`}>
+      <span class="mono">{product.model}</span> {product.name}
+    </a>
+  </h3>
+  <p>{product.tagline}</p>
+  <div class="card-foot">
+    <a href={`/products/${product.slug}`}>查看详情 →</a>
+  </div>
+</article>

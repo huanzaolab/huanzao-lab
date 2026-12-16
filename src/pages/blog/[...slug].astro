@@ -1,0 +1,32 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props { post: CollectionEntry<'blog'> }
+const { post } = Astro.props;
+const { Content } = await render(post);
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article class="article-wrap">
+    <div class="post-meta">
+      <span>{fmt(post.data.pubDate)}</span>
+      <span>{post.data.category}</span>
+      {post.data.tags.map((tag) => <span class="tag muted">{tag}</span>)}
+    </div>
+    <h1>{post.data.title}</h1>
+    <div class="prose">
+      <Content />
+    </div>
+    <p style="margin-top: 48px"><a href="/blog">← 返回博客列表</a></p>
+  </article>
+</BaseLayout>

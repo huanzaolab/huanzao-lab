@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { products, type Product } from '../../data/products';
+
+export function getStaticPaths() {
+  return products.map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}
+
+interface Props { product: Product }
+const { product } = Astro.props;
+---
+
+<BaseLayout title={`${product.model} ${product.name}`} description={product.tagline}>
+  <div class="container">
+    <section class="detail-head">
+      <span class="tag">{product.stage}</span>
+      {product.placeholder && <span class="tag warn">占位 · 筹备中</span>}
+      <h1><span class="mono">{product.model}</span> {product.name}</h1>
+      <p class="lead">{product.tagline}</p>
+      <p>
+        <span class="btn disabled">候补名单即将开放</span>
+        <a class="btn secondary" href="/downloads">资料下载</a>
+      </p>
+    </section>
+
+    <div class="product-visual" style="min-height: 260px" aria-hidden="true">
+      {product.model} 产品图筹备中
+    </div>
+
+    <div class="two-col">
+      <section class="block">
+        <div class="section-head"><h2>核心卖点</h2></div>
+        <ul>
+          {product.highlights.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+      <section class="block">
+        <div class="section-head"><h2>应用场景</h2></div>
+        <ul>
+          {product.scenarios.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+    </div>
+
+    <section class="block">
+      <div class="section-head"><h2>规格表</h2></div>
+      {product.placeholder && (
+        <p class="lead">以下为占位规格，产品方向确定并实测后更新；未定项不编造参数。</p>
+      )}
+      <div class="table-scroll">
+        <table class="spec">
+          <tbody>
+            {product.specs.map((row) => (
+              <tr><th>{row.label}</th><td>{row.value}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="section-head"><h2>快速上手</h2></div>
+      <ol>
+        {product.quickStart.map((step) => <li>{step}</li>)}
+      </ol>
+    </section>
+
+    <section class="block">
+      <div class="section-head">
+        <h2>资料下载</h2>
+        <a class="more" href="/downloads">资料下载中心 →</a>
+      </div>
+      <div class="table-scroll">
+        <table class="downloads">
+          <thead>
+            <tr><th>文件</th><th>类型</th><th>版本</th><th>日期</th><th>大小</th><th></th></tr>
+          </thead>
+          <tbody>
+            {product.downloads.map((file) => (
+              <tr>
+                <td>{file.name}</td>
+                <td>{file.type}</td>
+                <td class="mono">{file.version}</td>
+                <td class="mono">{file.date}</td>
+                <td class="mono">{file.size}</td>
+                <td>
+                  {file.url === '#'
+                    ? <span class="tag warn">筹备中</span>
+                    : <a href={file.url}>下载</a>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="section-head"><h2>更新日志</h2></div>
+      <ul>
+        {product.changelog.map((entry) => (
+          <li><span class="mono">{entry.version}</span>（{entry.date}）：{entry.notes}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="block">
+      <div class="section-head"><h2>常见问题</h2></div>
+      {product.faq.map((item) => (
+        <div>
+          <h3>{item.q}</h3>
+          <p class="lead">{item.a}</p>
+        </div>
+      ))}
+    </section>
+  </div>
+</BaseLayout>
