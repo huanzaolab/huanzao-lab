@@ -12,6 +12,12 @@ export interface Idea {
   votes: number;
   /** 对应 GitHub Discussion 链接，开通后填入 */
   discussionUrl: string;
+  /**
+   * 对应 GitHub Discussion 编号（链接末尾的数字，如 discussions/3 填 3）。
+   * Giscus 按此编号绑定评论区，与投票按钮指向同一个帖子，避免票数拆到两个帖子。
+   * 未建帖时填 0，页面只显示“讨论帖筹备中”，不会自动另建帖子。
+   */
+  discussionNumber: number;
   example?: boolean;
 }
 
@@ -35,9 +41,9 @@ export const ideas: Idea[] = [
     scenario: '电子爱好者、维修工位、学校实验室里存量很大的老式电烙铁。',
     proposal: '一个串联在电源线上的小模块：检测功率估算温度并显示，静置超时自动降功率休眠，拿起自动恢复。',
     status: '征集中',
-    votes: 12,
-    discussionUrl: '',
-    example: true,
+    votes: 0,
+    discussionUrl: 'https://github.com/huanzaolab/huanzao-lab/discussions/2',
+    discussionNumber: 2,
   },
   {
     slug: 'desktop-charging-station',
@@ -47,9 +53,9 @@ export const ideas: Idea[] = [
     scenario: '书桌、床头、办公工位的多设备充电场景。',
     proposal: '多口充电站，每口独立显示电压、电流与累计电量，线缆收纳与状态指示一体化设计。',
     status: '征集中',
-    votes: 8,
-    discussionUrl: '',
-    example: true,
+    votes: 0,
+    discussionUrl: 'https://github.com/huanzaolab/huanzao-lab/discussions/3',
+    discussionNumber: 3,
   },
   {
     slug: 'plant-moisture-reminder',
@@ -59,8 +65,8 @@ export const ideas: Idea[] = [
     scenario: '阳台、窗台的盆栽养护，出差期间尤其需要提醒。',
     proposal: '低功耗土壤湿度探头，湿度低于阈值时声光提醒，电池供电可用数月，免联网、免 App。',
     status: '征集中',
-    votes: 5,
-    discussionUrl: '',
-    example: true,
+    votes: 0,
+    discussionUrl: 'https://github.com/huanzaolab/huanzao-lab/discussions/4',
+    discussionNumber: 4,
   },
 ];

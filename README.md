@@ -8,7 +8,8 @@
 
 ## 本地运行
 
-需要 Node.js 24（或 Astro 7 支持的版本）与 npm。
+需要 Node.js >= 22.23.4（推荐 24 LTS，项目根目录 `.nvmrc` 已标注）与 npm。
+Node 版本太旧时 `npm install` / `npm run dev` 会报错，先用 `node -v` 确认版本。
 
 ```bash
 npm install
@@ -64,8 +65,9 @@ tags: ['标签']
 ### 新增想法
 
 在 `src/data/ideas.ts` 的 `ideas` 数组里加一条，并在 GitHub Discussions
-建对应讨论帖，把链接填入 `discussionUrl`。票数以 Discussion 的 👍
-反应数为准，数据文件里的 `votes` 是页面展示值，需定期同步。
+建对应讨论帖，把链接填入 `discussionUrl`、帖子编号（链接末尾数字）填入
+`discussionNumber`。票数以 Discussion 的 👍 反应数为准，数据文件里的
+`votes` 是页面展示值，需定期同步。
 
 ## 开通 Giscus 投票评论
 
@@ -73,17 +75,20 @@ tags: ['标签']
 评论补充场景与可接受价格。开通步骤：
 
 1. 在 GitHub 建公开仓库（建议组织/用户名 `huanzaolab`），把本项目推上去。
-2. 仓库 Settings → Features → 勾选 **Discussions**，并新建一个分类
-   （例如 `Ideas`，格式选 Announcement 或 Open-ended 均可）。
+2. 仓库 Settings → Features → 勾选 **Discussions**，分类名用 `Ideas`、
+   格式改成 **Announcement**（只有仓库维护者能发帖，访客只能评论和点 👍）。
 3. 打开 https://giscus.app ，按页面提示安装 **giscus** GitHub App
    并授权该仓库，填入仓库与分类，页面会生成 `data-repo-id` 与
    `data-category-id`。
 4. 把四个值填入 `src/config.ts` 的 `giscusConfig`
-   （`repo`、`repoId`、`category`、`categoryId`），重新构建部署。
-   四个字段齐全后，想法详情页会自动嵌入评论区；为空时显示
-   “投票评论即将开放”占位提示。
-5. 每个想法在 Discussions 建一个讨论帖，链接填入
-   `src/data/ideas.ts` 对应想法的 `discussionUrl`，投票按钮即指向该帖。
+   （`repo`、`repoId`、`category`、`categoryId`）。
+5. 每个想法在 Discussions 的 `Ideas` 分类下建一个讨论帖，把链接填入
+   `src/data/ideas.ts` 对应想法的 `discussionUrl`，把帖子编号填入
+   `discussionNumber`。Giscus 按编号（mapping=number）把内嵌评论区绑定到
+   这同一个帖子，网站里点的 👍 和投票按钮跳过去点的 👍 是同一份票数；
+   编号为 0 时不嵌入评论区，避免自动另建帖子把票拆开。
+6. 示例想法转正式征集时，把 `votes` 清零、`example` 改为 false 或删掉，
+   再提交推送，Cloudflare 自动重新部署。
 
 ## 部署到 Cloudflare Pages
 

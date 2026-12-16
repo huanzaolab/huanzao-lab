@@ -4,8 +4,15 @@ import { giscusConfig, giscusReady } from '../config';
 interface Props {
   /** 每个想法对应一个 Discussion 时，可传入 discussionUrl 直接跳转投票 */
   discussionUrl?: string;
+  /**
+   * 对应 Discussion 编号。Giscus 用 mapping=number 绑定到这同一个帖子，
+   * 这样网站内嵌评论区的 👍 和投票按钮跳过去点的 👍 是同一份票数。
+   * 为 0（未建帖）时不嵌入评论区，避免 Giscus 按路径自动另建一个帖子把票拆开。
+   */
+  discussionNumber?: number;
 }
-const { discussionUrl = '' } = Astro.props;
+const { discussionUrl = '', discussionNumber = 0 } = Astro.props;
+const giscusBound = giscusReady && discussionNumber > 0;
 ---
 
 <section class="block" aria-label="投票与评论">
@@ -23,7 +30,7 @@ const { discussionUrl = '' } = Astro.props;
     <p><span class="btn disabled">讨论帖筹备中</span></p>
   )}
 
-  {giscusReady ? (
+  {giscusBound ? (
     <>
       {/* 动态注入以便 data-theme 跟随当前白天/夜间模式；切换主题时 BaseLayout 会 postMessage 同步 */}
       <div class="giscus"></div>
@@ -34,6 +41,7 @@ const { discussionUrl = '' } = Astro.props;
           repoId: giscusConfig.repoId,
           category: giscusConfig.category,
           categoryId: giscusConfig.categoryId,
+          discussionNumber: String(discussionNumber),
         }}
       >
         (function () {
@@ -45,7 +53,8 @@ const { discussionUrl = '' } = Astro.props;
           s.dataset.repoId = repoId;
           s.dataset.category = category;
           s.dataset.categoryId = categoryId;
-          s.dataset.mapping = 'pathname';
+          s.dataset.mapping = 'number';
+        s.dataset.term = discussionNumber;
           s.dataset.strict = '0';
           s.dataset.reactionsEnabled = '1';
           s.dataset.emitMetadata = '0';

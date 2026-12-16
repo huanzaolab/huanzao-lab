@@ -13,7 +13,7 @@ export const siteConfig = {
   // 联系方式占位，账号占好后填入即可（留空则页面显示“待公布”）
   contact: {
     email: '',
-    github: '',
+    github: 'https://github.com/huanzaolab',
     bilibili: '',
   },
 };
@@ -24,10 +24,10 @@ export const siteConfig = {
  * Giscus 评论区；任一为空时页面显示“投票评论即将开放”占位提示。
  */
 export const giscusConfig = {
-  repo: '', // 例如 'huanzaolab/huanzaolab.com'
-  repoId: '', // 在 giscus.app 配置页生成
-  category: '', // 例如 'Ideas'
-  categoryId: '', // 在 giscus.app 配置页生成
+  repo: 'huanzaolab/huanzao-lab',
+  repoId: 'R_kgDOWWAMqQ',
+  category: 'Ideas',
+  categoryId: 'DIC_kwDOWWAMqc4DNpAn',
 };
 
 export const giscusReady = Boolean(

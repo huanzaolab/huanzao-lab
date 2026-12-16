@@ -48,7 +48,7 @@ const pct = Math.min(100, Math.round((idea.votes / target) * 100));
       <p class="lead">{idea.proposal}</p>
     </section>
 
-    <Giscus discussionUrl={idea.discussionUrl} />
+    <Giscus discussionUrl={idea.discussionUrl} discussionNumber={idea.discussionNumber} />
 
     <p style="margin-top: 40px"><a href="/ideas">← 返回想法墙</a></p>
   </div>

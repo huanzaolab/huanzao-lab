@@ -13,7 +13,7 @@ const sorted = [...ideas].sort((a, b) => b.votes - a.votes);
       <h1>想法墙</h1>
       <p class="lead">
         {siteConfig.ideasSlogan}。任何人都可以提出产品想法，其他人评论、投票。
-        当前为示例想法，票数为示例数据；正式计票以 GitHub Discussion 的 👍 反应数为准。
+        计票以 GitHub Discussion 的 👍 反应数为准。
       </p>
       <ul class="standards">
         {voteMilestones.map((m) => (
