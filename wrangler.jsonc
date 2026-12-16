@@ -1,1 +1,11 @@
-{"$schema":"node_modules/wrangler/config-schema.json","assets":{"directory":"./dist","not_found_handling":"404-page"},"compatibility_date":"2026-12-16","name":"huanzao-lab"}
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "huanzao-lab",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  }
+}

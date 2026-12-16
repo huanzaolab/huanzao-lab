@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { siteConfig } from '../config';
+import { siteConfig, giscusConfig, giscusReady } from '../config';
 
 interface Props {
   title?: string;
@@ -128,5 +128,38 @@ const isActive = (href: string) =>
         });
       })();
     </script>
+
+    {giscusReady && (
+      <script is:inline define:vars={{ repo: giscusConfig.repo, category: giscusConfig.category }}>
+        // 票数自动同步：从 Giscus 接口读取每个讨论帖的 👍 数，实时更新页面展示
+        (function () {
+          var els = document.querySelectorAll('[data-idea-number]');
+          var seen = {};
+          els.forEach(function (el) {
+            var num = el.getAttribute('data-idea-number');
+            if (!num || num === '0' || seen[num]) return;
+            seen[num] = true;
+            var url = '/api/votes?number=' + num;
+            fetch(url)
+              .then(function (r) { return r.json(); })
+              .then(function (data) {
+                var count = data && typeof data.votes === 'number' ? data.votes : null;
+                if (count === null) return;
+                document
+                  .querySelectorAll('[data-idea-number="' + num + '"]')
+                  .forEach(function (box) {
+                    var vc = box.querySelector('.vote-count');
+                    if (vc) vc.textContent = count + ' 票';
+                    var fill = box.querySelector('.progress-fill');
+                    if (fill) fill.style.width = Math.min(100, count) + '%';
+                    var bar = box.querySelector('.progress');
+                    if (bar) bar.setAttribute('aria-valuenow', String(count));
+                  });
+              })
+              .catch(function () { /* 接口失败时保留静态展示值 */ });
+          });
+        })();
+      </script>
+    )}
   </body>
 </html>
