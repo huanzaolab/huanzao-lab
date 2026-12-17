@@ -1,46 +1,54 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Giscus from '../../components/Giscus.astro';
-import { ideas, type Idea } from '../../data/ideas';
+import { ideas, ideaStatusNotes, voteMilestones, voteDisclaimer, type Idea } from '../../data/ideas';
+import { getProduct } from '../../data/products';
 
 export function getStaticPaths() {
-  return ideas.map((idea) => ({
-    params: { slug: idea.slug },
-    props: { idea },
-  }));
+  return ideas.map((idea) => ({ params: { slug: idea.slug }, props: { idea } }));
 }
-
 interface Props { idea: Idea }
 const { idea } = Astro.props;
 const target = 100;
 const pct = Math.min(100, Math.round((idea.votes / target) * 100));
+const project = getProduct(idea.relatedProject);
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .filter((p) => idea.relatedPosts?.includes(p.id) || p.data.relatedIdea === idea.slug)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
-
 <BaseLayout title={idea.title} description={idea.problem}>
   <div class="container">
     <section class="detail-head" data-idea-number={idea.discussionNumber}>
-      <span class="tag">{idea.status}</span>
-      {idea.example && <span class="tag warn">示例想法</span>}
+      <div class="tag-row"><span class="tag">{idea.status}</span></div>
       <h1>{idea.title}</h1>
-      <p class="lead">提案人：{idea.proposer}</p>
-      <div class="progress" role="progressbar" aria-valuenow={idea.votes} aria-valuemin="0" aria-valuemax={target}>
+      <p class="lead">
+        提案人：{idea.proposer} · 最近更新 {idea.updatedAt}<br />
+        状态说明：{ideaStatusNotes[idea.status]}{idea.statusNote && <>。{idea.statusNote}</>}
+      </p>
+      <div class="progress" role="progressbar" aria-label="关注度（票数）" aria-valuenow={idea.votes} aria-valuemin="0" aria-valuemax={target}>
         <span class="progress-fill" style={`width: ${pct}%`}></span>
       </div>
       <div class="vote-meta">
         <span class="vote-count">{idea.votes} 票</span>
-        <span>30 票可行性分析 · 100 票开发原型 · 300 票考虑小批量</span>
+        <span>{voteMilestones.map((m) => `${m.votes} 票${m.label}`).join(' · ')}</span>
       </div>
+      <p class="lead" style="margin-top: 12px">{voteDisclaimer}</p>
     </section>
 
     <div class="two-col">
-      <section class="block">
-        <div class="section-head"><h2>问题</h2></div>
-        <p class="lead">{idea.problem}</p>
-      </section>
-      <section class="block">
-        <div class="section-head"><h2>使用场景</h2></div>
-        <p class="lead">{idea.scenario}</p>
-      </section>
+      <section class="block"><div class="section-head"><h2>问题</h2></div><p class="lead">{idea.problem}</p></section>
+      <section class="block"><div class="section-head"><h2>使用场景</h2></div><p class="lead">{idea.scenario}</p></section>
+      {idea.audience && (
+        <section class="block"><div class="section-head"><h2>谁可能遇到</h2></div><p class="lead">{idea.audience}{idea.frequency && <> · {idea.frequency}</>}</p></section>
+      )}
+      {idea.currentSolution && (
+        <section class="block"><div class="section-head"><h2>现有解决办法与不足</h2></div><p class="lead">{idea.currentSolution}</p></section>
+      )}
+      {idea.expectedOutcome && (
+        <section class="block"><div class="section-head"><h2>期望结果</h2></div><p class="lead">{idea.expectedOutcome}</p></section>
+      )}
     </div>
 
     <section class="block">
@@ -48,8 +56,26 @@ const pct = Math.min(100, Math.round((idea.votes / target) * 100));
       <p class="lead">{idea.proposal}</p>
     </section>
 
-    <Giscus discussionUrl={idea.discussionUrl} discussionNumber={idea.discussionNumber} />
+    {idea.openQuestions && idea.openQuestions.length > 0 && (
+      <section class="block">
+        <div class="section-head"><h2>仍待验证</h2></div>
+        <ul>{idea.openQuestions.map((q) => <li>{q}</li>)}</ul>
+      </section>
+    )}
 
+    {(project || posts.length > 0) && (
+      <section class="block" aria-label="相关内容">
+        <div class="section-head"><h2>相关内容</h2></div>
+        <ul class="link-list">
+          {project && <li>已关联项目：<a href={`/products/${project.slug}`}>{project.name}</a>（{project.stage}）</li>}
+          {posts.map((p) => (
+            <li><time datetime={fmt(p.data.pubDate)}>{fmt(p.data.pubDate)}</time> <a href={`/blog/${p.id}`}>{p.data.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <Giscus discussionUrl={idea.discussionUrl} discussionNumber={idea.discussionNumber} />
     <p style="margin-top: 40px"><a href="/ideas">← 返回想法墙</a></p>
   </div>
 </BaseLayout>

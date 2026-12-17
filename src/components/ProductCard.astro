@@ -1,23 +1,25 @@
 ---
-import type { Product } from '../data/products';
-
-interface Props { product: Product }
+import type { Project } from '../data/products';
+interface Props { product: Project }
 const { product } = Astro.props;
 ---
-
 <article class="card">
-  <div class="product-visual" aria-hidden="true">{product.model}</div>
-  <div>
-    <span class="tag">{product.stage}</span>
+  {product.cover ? (
+    <img class="card-cover" src={product.cover} alt={product.coverAlt ?? ''} loading="lazy" />
+  ) : (
+    <div class="product-visual" aria-hidden="true">{product.model ?? product.type}<br />{product.placeholder ? '筹备中 · 暂无实物图' : ''}</div>
+  )}
+  <div class="tag-row">
+    <span class="tag">{product.type}</span>
+    <span class="tag muted">{product.stage}</span>
     {product.placeholder && <span class="tag warn">占位 · 筹备中</span>}
   </div>
   <h3>
     <a href={`/products/${product.slug}`}>
-      <span class="mono">{product.model}</span> {product.name}
+      {product.model && <span class="mono">{product.model} </span>}{product.name}
     </a>
   </h3>
   <p>{product.tagline}</p>
-  <div class="card-foot">
-    <a href={`/products/${product.slug}`}>查看详情 →</a>
-  </div>
+  <div class="card-meta"><span>更新于 {product.updatedAt}</span></div>
+  <div class="card-foot"><a href={`/products/${product.slug}`}>查看详情 →</a></div>
 </article>

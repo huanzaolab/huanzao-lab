@@ -1,32 +1,77 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSeries } from '../../data/series';
+import { getProduct } from '../../data/products';
+import { getIdea } from '../../data/ideas';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
-
 interface Props { post: CollectionEntry<'blog'> }
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
----
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
-<BaseLayout title={post.data.title} description={post.data.description}>
+const s = getSeries(post.data.series);
+let seriesItems: CollectionEntry<'blog'>[] = [];
+let seriesIndex = -1;
+if (s) {
+  seriesItems = (await getCollection('blog', ({ data }) => !data.draft && data.series === s.slug))
+    .sort((a, b) => (a.data.seriesOrder ?? 0) - (b.data.seriesOrder ?? 0));
+  seriesIndex = seriesItems.findIndex((p) => p.id === post.id);
+}
+const prev = seriesIndex > 0 ? seriesItems[seriesIndex - 1] : undefined;
+const next = seriesIndex >= 0 && seriesIndex < seriesItems.length - 1 ? seriesItems[seriesIndex + 1] : undefined;
+const project = getProduct(post.data.relatedProject);
+const idea = getIdea(post.data.relatedIdea);
+---
+<BaseLayout title={post.data.title} description={post.data.description} ogType="article">
   <article class="article-wrap">
     <div class="post-meta">
-      <span>{fmt(post.data.pubDate)}</span>
+      <time datetime={fmt(post.data.pubDate)}>{fmt(post.data.pubDate)}</time>
+      {post.data.updatedDate && <span>更新于 {fmt(post.data.updatedDate)}</span>}
       <span>{post.data.category}</span>
       {post.data.tags.map((tag) => <span class="tag muted">{tag}</span>)}
     </div>
     <h1>{post.data.title}</h1>
-    <div class="prose">
-      <Content />
-    </div>
+    <p class="lead">{post.data.description}</p>
+
+    {s && seriesIndex >= 0 && (
+      <nav class="series-banner" aria-label="系列导航">
+        <span>系列《{s.title}》第 {seriesIndex + 1} / {seriesItems.length} 篇 · {s.status}</span>
+        <a href={`/blog/series/${s.slug}`}>查看系列目录</a>
+      </nav>
+    )}
+
+    {toc.length >= 3 && (
+      <nav class="article-toc" aria-label="本文目录">
+        <strong>本文目录</strong>
+        <ul>{toc.map((h) => <li class={h.depth === 3 ? 'toc-sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </nav>
+    )}
+
+    <div class="prose"><Content /></div>
+
+    {(project || idea) && (
+      <section class="block" aria-label="相关内容">
+        <div class="section-head"><h2>相关内容</h2></div>
+        <ul class="link-list">
+          {project && <li>项目：<a href={`/products/${project.slug}`}>{project.name}</a> · <a href="/downloads">资料下载</a></li>}
+          {idea && <li>想法：<a href={`/ideas/${idea.slug}`}>{idea.title}</a>（{idea.status}）</li>}
+        </ul>
+      </section>
+    )}
+
+    {s && (prev || next) && (
+      <nav class="series-pager" aria-label="系列上一篇下一篇">
+        {prev ? <a href={`/blog/${prev.id}`}>← 上一篇：{prev.data.title}</a> : <span></span>}
+        {next && <a href={`/blog/${next.id}`}>下一篇：{next.data.title} →</a>}
+      </nav>
+    )}
+
     <p style="margin-top: 48px"><a href="/blog">← 返回博客列表</a></p>
   </article>
 </BaseLayout>

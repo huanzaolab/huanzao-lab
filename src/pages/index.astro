@@ -3,91 +3,101 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
 import IdeaCard from '../components/IdeaCard.astro';
-import { siteConfig } from '../config';
+import PostCard from '../components/PostCard.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { siteConfig, profile } from '../config';
 import { products } from '../data/products';
-import { ideas } from '../data/ideas';
+import { ideas, voteDisclaimer } from '../data/ideas';
+import { series } from '../data/series';
 
-const featured = products.find((p) => p.featured) ?? products[0];
+const featuredProjects = products.filter((p) => p.featured).slice(0, 3);
+const shownProjects = featuredProjects.length ? featuredProjects : products.slice(0, 3);
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
-
-const fmt = (d: Date) => d.toISOString().slice(0, 10);
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const recentPosts = posts.slice(0, 3);
+const seriesWithCounts = series
+  .map((s) => ({ ...s, count: posts.filter((p) => p.data.series === s.slug).length }))
+  .filter((s) => s.count > 0);
 ---
-
 <BaseLayout>
   <div class="container">
     <section class="hero">
       <div class="eyebrow">{siteConfig.nameEn}</div>
       <h1>{siteConfig.name}</h1>
-      <p class="slogan">{siteConfig.slogan}。独立硬件产品的展示站与资料站：产品、资料和开发过程都在这里公开。</p>
+      <p class="slogan">
+        {siteConfig.slogan}。我是{profile.name}，这里是我个人维护的项目展示、
+        用户共创与产品探索空间：记录开发过程，提供项目资料，
+        并通过想法墙了解真实问题。
+      </p>
       <div class="hero-actions">
-        <a class="btn" href="/products">查看产品中心</a>
-        <a class="btn secondary" href="/ideas">去想法墙提需求</a>
+        <a class="btn" href="/products">浏览项目</a>
+        <a class="btn secondary" href="/blog">阅读博客</a>
+        <a class="btn secondary" href="/ideas">参与想法讨论</a>
       </div>
+      <p class="hero-path">发现问题 → 了解需求 → 评估可行性 → 制作原型 → 收集反馈 → 决定继续、调整、商业化、开源或停止</p>
     </section>
 
-    {featured && (
-      <section class="block" aria-label="主推产品">
-        <div class="featured">
-          <div class="product-visual" aria-hidden="true">{featured.model}<br />筹备中</div>
-          <div>
-            <span class="tag">{featured.stage}</span>
-            {featured.placeholder && <span class="tag warn">占位 · 筹备中</span>}
-            <h2 style="margin: 12px 0 8px">
-              <span class="mono">{featured.model}</span> {featured.name}
-            </h2>
-            <p class="lead">{featured.tagline}</p>
-            <p>
-              <a class="btn" href={`/products/${featured.slug}`}>查看产品详情</a>
-            </p>
-          </div>
+    {shownProjects.length > 0 && (
+      <section class="block" aria-labelledby="home-projects">
+        <div class="section-head">
+          <h2 id="home-projects">精选项目</h2>
+          <a class="more" href="/products">全部项目 →</a>
+        </div>
+        <div class="card-grid">
+          {shownProjects.map((product) => <ProductCard product={product} />)}
         </div>
       </section>
     )}
 
-    <section class="block" aria-label="产品线">
-      <div class="section-head">
-        <h2>产品线</h2>
-        <a class="more" href="/products">全部产品 →</a>
-      </div>
-      <div class="card-grid">
-        {products.map((product) => <ProductCard product={product} />)}
-      </div>
-    </section>
+    {recentPosts.length > 0 && (
+      <section class="block" aria-labelledby="home-recent">
+        <div class="section-head">
+          <h2 id="home-recent">最近动态</h2>
+          <a class="more" href="/blog">全部文章 →</a>
+        </div>
+        <div class="post-list">
+          {recentPosts.map((post) => <PostCard post={post} />)}
+        </div>
+      </section>
+    )}
 
+    {seriesWithCounts.length > 0 && (
+      <section class="block" aria-labelledby="home-series">
+        <div class="section-head">
+          <h2 id="home-series">系列教程</h2>
+          <a class="more" href="/blog">博客首页 →</a>
+        </div>
+        <div class="card-grid">
+          {seriesWithCounts.map((s) => (
+            <article class="card">
+              <div class="tag-row"><span class="tag">{s.status}</span><span class="tag muted">{s.count} 篇</span></div>
+              <h3><a href={`/blog/series/${s.slug}`}>{s.title}</a></h3>
+              <p>{s.description}</p>
+              <div class="card-foot"><a href={`/blog/series/${s.slug}`}>查看系列目录 →</a></div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
 
-    <section class="block" aria-label="想法墙">
+    <section class="block" aria-labelledby="home-ideas">
       <div class="section-head">
-        <h2>想法墙</h2>
+        <h2 id="home-ideas">想法墙</h2>
         <a class="more" href="/ideas">全部想法 →</a>
       </div>
       <p class="lead">
-        {siteConfig.ideasSlogan}。提出产品想法，其他人评论、投票：
-        30 票做可行性分析，100 票开发原型，300 票考虑小批量。
+        {siteConfig.ideasSlogan}。在想法下补充你的真实问题、场景和现在的解决办法，
+        也可以投票表达关注。{voteDisclaimer}
       </p>
       <div class="card-grid">
-        {ideas.map((idea) => <IdeaCard idea={idea} />)}
+        {ideas.slice(0, 3).map((idea) => <IdeaCard idea={idea} />)}
       </div>
     </section>
 
-    <section class="block" aria-label="最新博客">
-      <div class="section-head">
-        <h2>最新博客</h2>
-        <a class="more" href="/blog">全部文章 →</a>
-      </div>
-      <div class="post-list">
-        {posts.map((post) => (
-          <article class="post-item">
-            <div class="post-meta">
-              <span>{fmt(post.data.pubDate)}</span>
-              <span>{post.data.category}</span>
-            </div>
-            <h3><a href={`/blog/${post.id}`}>{post.data.title}</a></h3>
-            <p>{post.data.description}</p>
-          </article>
-        ))}
-      </div>
+    <section class="block" aria-labelledby="home-contact">
+      <div class="section-head"><h2 id="home-contact">联系与社交</h2></div>
+      <p class="lead">完整内容沉淀在本站；社交平台用于发布动态摘要并引导回项目页与文章页。</p>
+      <SocialLinks />
     </section>
   </div>
 </BaseLayout>

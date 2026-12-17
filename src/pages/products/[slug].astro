@@ -1,6 +1,9 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { products, type Product } from '../../data/products';
+import DownloadTable from '../../components/DownloadTable.astro';
+import { products, projectStageNotes, type Project } from '../../data/products';
+import { getIdea } from '../../data/ideas';
 
 export function getStaticPaths() {
   return products.map((product) => ({
@@ -8,113 +11,166 @@ export function getStaticPaths() {
     props: { product },
   }));
 }
-
-interface Props { product: Product }
+interface Props { product: Project }
 const { product } = Astro.props;
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .filter((p) => product.relatedPosts?.includes(p.id) || p.data.relatedProject === product.slug)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const relatedIdeas = (product.relatedIdeas ?? []).map(getIdea).filter(Boolean);
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
-
-<BaseLayout title={`${product.model} ${product.name}`} description={product.tagline}>
+<BaseLayout title={`${product.model ? product.model + ' ' : ''}${product.name}`} description={product.tagline} ogImage={product.cover}>
   <div class="container">
     <section class="detail-head">
-      <span class="tag">{product.stage}</span>
-      {product.placeholder && <span class="tag warn">占位 · 筹备中</span>}
-      <h1><span class="mono">{product.model}</span> {product.name}</h1>
+      <div class="tag-row">
+        <span class="tag">{product.type}</span>
+        <span class="tag muted">{product.stage}</span>
+        {product.placeholder && <span class="tag warn">占位 · 筹备中</span>}
+      </div>
+      <h1>{product.model && <span class="mono">{product.model} </span>}{product.name}</h1>
       <p class="lead">{product.tagline}</p>
-      <p>
-        <span class="btn disabled">候补名单即将开放</span>
+      <p class="card-meta">阶段：{product.stage}（{projectStageNotes[product.stage]}）· 最近更新 {product.updatedAt}</p>
+      <p class="hero-actions">
+        {product.repoUrl && <a class="btn secondary" href={product.repoUrl} target="_blank" rel="noopener noreferrer">代码仓库</a>}
+        {product.demoUrl && <a class="btn secondary" href={product.demoUrl} target="_blank" rel="noopener noreferrer">在线演示</a>}
         <a class="btn secondary" href="/downloads">资料下载</a>
       </p>
     </section>
 
-    <div class="product-visual" style="min-height: 260px" aria-hidden="true">
-      {product.model} 产品图筹备中
-    </div>
+    {product.cover ? (
+      <img class="detail-cover" src={product.cover} alt={product.coverAlt ?? ''} />
+    ) : (
+      <div class="product-visual" style="min-height: 220px" aria-hidden="true">
+        {product.model ?? product.type}<br />{product.placeholder ? '暂无实物图 · 筹备中' : '暂无封面图'}
+      </div>
+    )}
 
-    <div class="two-col">
+    {(product.problem || product.audience || product.scenario || product.existingGaps) && (
+      <div class="two-col">
+        {product.problem && (
+          <section class="block"><div class="section-head"><h2>要解决的问题</h2></div><p class="lead">{product.problem}</p></section>
+        )}
+        {product.audience && (
+          <section class="block"><div class="section-head"><h2>目标用户</h2></div><p class="lead">{product.audience}</p></section>
+        )}
+        {product.scenario && (
+          <section class="block"><div class="section-head"><h2>使用场景</h2></div><p class="lead">{product.scenario}</p></section>
+        )}
+        {product.existingGaps && (
+          <section class="block"><div class="section-head"><h2>现有方案的不足</h2></div><p class="lead">{product.existingGaps}</p></section>
+        )}
+      </div>
+    )}
+
+    {product.highlights && product.highlights.length > 0 && (
       <section class="block">
-        <div class="section-head"><h2>核心卖点</h2></div>
-        <ul>
-          {product.highlights.map((item) => <li>{item}</li>)}
-        </ul>
+        <div class="section-head"><h2>项目要点</h2></div>
+        <ul>{product.highlights.map((item) => <li>{item}</li>)}</ul>
       </section>
+    )}
+
+    {(product.contribution || (product.collaborators && product.collaborators.length > 0) || (product.tech && product.tech.length > 0)) && (
       <section class="block">
-        <div class="section-head"><h2>应用场景</h2></div>
-        <ul>
-          {product.scenarios.map((item) => <li>{item}</li>)}
-        </ul>
+        <div class="section-head"><h2>实现与贡献</h2></div>
+        {product.contribution && <p class="lead">{product.contribution}</p>}
+        {product.collaborators && product.collaborators.length > 0 && (
+          <ul>{product.collaborators.map((c) => <li>{c.name}：{c.role}</li>)}</ul>
+        )}
+        {product.tech && product.tech.length > 0 && (
+          <div class="tag-row">{product.tech.map((t) => <span class="tag muted">{t}</span>)}</div>
+        )}
       </section>
-    </div>
+    )}
 
-    <section class="block">
-      <div class="section-head"><h2>规格表</h2></div>
-      {product.placeholder && (
-        <p class="lead">以下为占位规格，产品方向确定并实测后更新；未定项不编造参数。</p>
-      )}
-      <div class="table-scroll">
-        <table class="spec">
-          <tbody>
-            {product.specs.map((row) => (
-              <tr><th>{row.label}</th><td>{row.value}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    {product.decisions && product.decisions.length > 0 && (
+      <section class="block">
+        <div class="section-head"><h2>关键设计决策</h2></div>
+        {product.decisions.map((d) => (<div><h3>{d.title}</h3><p class="lead">{d.reason}</p></div>))}
+      </section>
+    )}
 
-    <section class="block">
-      <div class="section-head"><h2>快速上手</h2></div>
-      <ol>
-        {product.quickStart.map((step) => <li>{step}</li>)}
-      </ol>
-    </section>
+    {product.progress && product.progress.length > 0 && (
+      <section class="block">
+        <div class="section-head"><h2>当前进展</h2></div>
+        <ul>{product.progress.map((item) => <li>{item}</li>)}</ul>
+      </section>
+    )}
 
-    <section class="block">
-      <div class="section-head">
-        <h2>资料下载</h2>
-        <a class="more" href="/downloads">资料下载中心 →</a>
-      </div>
-      <div class="table-scroll">
-        <table class="downloads">
-          <thead>
-            <tr><th>文件</th><th>类型</th><th>版本</th><th>日期</th><th>大小</th><th></th></tr>
-          </thead>
-          <tbody>
-            {product.downloads.map((file) => (
-              <tr>
-                <td>{file.name}</td>
-                <td>{file.type}</td>
-                <td class="mono">{file.version}</td>
-                <td class="mono">{file.date}</td>
-                <td class="mono">{file.size}</td>
-                <td>
-                  {file.url === '#'
-                    ? <span class="tag warn">筹备中</span>
-                    : <a href={file.url}>下载</a>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    {product.limitations && product.limitations.length > 0 && (
+      <section class="block">
+        <div class="section-head"><h2>已知限制与待验证</h2></div>
+        <ul>{product.limitations.map((item) => <li>{item}</li>)}</ul>
+      </section>
+    )}
 
-    <section class="block">
-      <div class="section-head"><h2>更新日志</h2></div>
-      <ul>
-        {product.changelog.map((entry) => (
-          <li><span class="mono">{entry.version}</span>（{entry.date}）：{entry.notes}</li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="block">
-      <div class="section-head"><h2>常见问题</h2></div>
-      {product.faq.map((item) => (
-        <div>
-          <h3>{item.q}</h3>
-          <p class="lead">{item.a}</p>
+    {product.specs && product.specs.length > 0 && (
+      <section class="block">
+        <div class="section-head"><h2>规格</h2></div>
+        {product.placeholder && <p class="lead">以下为占位规格，方向确定并实测后更新；未定项不编造参数。</p>}
+        <div class="table-scroll">
+          <table class="spec"><tbody>
+            {product.specs.map((row) => (<tr><th scope="row">{row.label}</th><td>{row.value}</td></tr>))}
+          </tbody></table>
         </div>
-      ))}
-    </section>
+      </section>
+    )}
+
+    {product.quickStart && product.quickStart.length > 0 && (
+      <section class="block">
+        <div class="section-head"><h2>快速上手</h2></div>
+        <ol>{product.quickStart.map((step) => <li>{step}</li>)}</ol>
+      </section>
+    )}
+
+    {product.downloads && product.downloads.length > 0 && (
+      <section class="block">
+        <div class="section-head">
+          <h2>资料下载</h2>
+          <a class="more" href="/downloads">资料下载中心 →</a>
+        </div>
+        <DownloadTable downloads={product.downloads} />
+      </section>
+    )}
+
+    {posts.length > 0 && (
+      <section class="block">
+        <div class="section-head"><h2>相关文章</h2></div>
+        <ul class="link-list">
+          {posts.map((p) => (
+            <li><time datetime={fmt(p.data.pubDate)}>{fmt(p.data.pubDate)}</time> <a href={`/blog/${p.id}`}>{p.data.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {relatedIdeas.length > 0 && (
+      <section class="block">
+        <div class="section-head"><h2>相关想法</h2></div>
+        <ul class="link-list">
+          {relatedIdeas.map((i) => i && <li><a href={`/ideas/${i.slug}`}>{i.title}</a>（{i.status}）</li>)}
+        </ul>
+      </section>
+    )}
+
+    {product.changelog && product.changelog.length > 0 && (
+      <section class="block">
+        <div class="section-head"><h2>版本记录</h2></div>
+        <ul>{product.changelog.map((e) => <li><span class="mono">{e.version}</span>（{e.date}）：{e.notes}</li>)}</ul>
+      </section>
+    )}
+
+    {product.nextSteps && (
+      <section class="block">
+        <div class="section-head"><h2>后续计划</h2></div>
+        <p class="lead">{product.nextSteps}</p>
+      </section>
+    )}
+
+    {product.faq && product.faq.length > 0 && (
+      <section class="block">
+        <div class="section-head"><h2>常见问题</h2></div>
+        {product.faq.map((item) => (<div><h3>{item.q}</h3><p class="lead">{item.a}</p></div>))}
+      </section>
+    )}
   </div>
 </BaseLayout>

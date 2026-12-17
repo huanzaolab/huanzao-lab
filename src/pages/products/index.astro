@@ -1,22 +1,38 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { products } from '../../data/products';
+import { products, projectStageNotes } from '../../data/products';
+const types = [...new Set(products.map((p) => p.type))];
 ---
-
-<BaseLayout title="产品中心" description="焕造实验室产品中心：独立设计的硬件产品，阶段、规格与资料一目了然。">
+<BaseLayout title="产品中心" description="焕造实验室产品中心：正在探索、开发或维护的硬件、软件、工具与实验项目，阶段与更新时间如实标注。">
   <div class="container">
     <section class="detail-head">
       <h1>产品中心</h1>
       <p class="lead">
-        每个产品都标注当前阶段：概念 / 原型 / 工程样机 / Beta / 正式发布。
-        还在尝试阶段的想法先放在博客和想法墙，做出实物后再进产品区。
+        这里展示正在探索、开发或维护的项目，涵盖硬件、软件、工具、实验与开源方向。
+        每个项目标注类型、当前阶段与最近更新时间；还在想法阶段的方向先放在
+        <a href="/ideas">想法墙</a>讨论，进入调研或原型后再收录到这里。
       </p>
+      {types.length > 0 && (
+        <div class="tag-row" aria-label="现有项目类型">
+          {types.map((t) => <span class="tag muted">{t}</span>)}
+        </div>
+      )}
     </section>
-    <section class="block">
+
+    <section class="block" aria-label="项目列表">
       <div class="card-grid">
         {products.map((product) => <ProductCard product={product} />)}
       </div>
+    </section>
+
+    <section class="block" aria-labelledby="stage-legend">
+      <div class="section-head"><h2 id="stage-legend">阶段说明</h2></div>
+      <dl class="legend">
+        {Object.entries(projectStageNotes).map(([stage, note]) => (
+          <div><dt><span class="tag muted">{stage}</span></dt><dd>{note}</dd></div>
+        ))}
+      </dl>
     </section>
   </div>
 </BaseLayout>

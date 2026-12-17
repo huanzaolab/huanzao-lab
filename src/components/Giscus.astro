@@ -19,13 +19,13 @@ const giscusBound = giscusReady && discussionNumber > 0;
   <div class="section-head"><h2>投票与评论</h2></div>
   <p class="lead">
     投票方式：进入本想法对应的 GitHub Discussion，点 👍 反应即计一票；
-    在评论里补充你的使用场景、期望功能和可接受的价格。
-    分档规则：30 票做公开可行性分析，100 票承诺开发原型，300 票考虑小批量
-    （前提是技术可行、成本合理、安全合法、不侵犯他人权益）。
+    更有价值的是在评论里补充你的真实问题、使用场景和现在的解决办法。
+    票数只是关注度参考，不是开发承诺；是否推进还会综合需求真实性、
+    技术可行性、成本、安全、供应链与个人时间等因素评估。
   </p>
 
   {discussionUrl ? (
-    <p><a class="btn" href={discussionUrl} target="_blank" rel="noopener">去 GitHub Discussion 投票</a></p>
+    <p><a class="btn" href={discussionUrl} target="_blank" rel="noopener noreferrer">去 GitHub Discussion 讨论与投票</a></p>
   ) : (
     <p><span class="btn disabled">讨论帖筹备中</span></p>
   )}

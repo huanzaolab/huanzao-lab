@@ -1,0 +1,13 @@
+---
+import { activeSocials, profile } from '../config';
+---
+{(activeSocials.length > 0 || profile.contact.email) && (
+  <ul class="social-links">
+    {profile.contact.email && (
+      <li><a href={`mailto:${profile.contact.email}`}>邮箱：{profile.contact.email}</a></li>
+    )}
+    {activeSocials.map((s) => (
+      <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></li>
+    ))}
+  </ul>
+)}

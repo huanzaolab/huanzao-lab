@@ -1,49 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import DownloadTable from '../components/DownloadTable.astro';
 import { products } from '../data/products';
+const groups = products.filter((p) => p.downloads && p.downloads.length > 0);
+const hasReal = groups.some((p) => p.downloads!.some((d) => d.status === '可下载' && d.url));
 ---
-
-<BaseLayout title="资料下载" description="焕造实验室资料下载中心：数据手册、用户手册、固件与版本说明，按产品与版本汇总。">
+<BaseLayout title="资料下载" description="焕造实验室资料下载中心：按项目汇总手册、数据表、固件、源文件与示例代码，标注版本、适用范围与状态。">
   <div class="container">
     <section class="detail-head">
       <h1>资料下载</h1>
       <p class="lead">
-        全部产品资料按产品自动汇总，每份文件标注类型、版本号、发布日期与大小。
-        标注“筹备中”的条目为占位，正式资料发布后在此更新。
+        资料按项目分组，每份文件标注类型、版本、发布日期、大小、适用版本与许可说明。
+        {!hasReal && '目前暂无可下载的正式文件，下列条目为筹备状态，发布后在此更新。'}
       </p>
     </section>
-
-    {products.map((product) => (
-      <section class="block">
+    {groups.map((product) => (
+      <section class="block" aria-labelledby={`dl-${product.slug}`}>
         <div class="section-head">
-          <h2>
-            <span class="mono">{product.model}</span> {product.name}
-          </h2>
-          <a class="more" href={`/products/${product.slug}`}>产品详情 →</a>
+          <h2 id={`dl-${product.slug}`}>{product.model && <span class="mono">{product.model} </span>}{product.name}</h2>
+          <a class="more" href={`/products/${product.slug}`}>项目详情 →</a>
         </div>
-        <div class="table-scroll">
-          <table class="downloads">
-            <thead>
-              <tr><th>文件</th><th>类型</th><th>版本</th><th>日期</th><th>大小</th><th></th></tr>
-            </thead>
-            <tbody>
-              {product.downloads.map((file) => (
-                <tr>
-                  <td>{file.name}</td>
-                  <td>{file.type}</td>
-                  <td class="mono">{file.version}</td>
-                  <td class="mono">{file.date}</td>
-                  <td class="mono">{file.size}</td>
-                  <td>
-                    {file.url === '#'
-                      ? <span class="tag warn">筹备中</span>
-                      : <a href={file.url}>下载</a>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DownloadTable downloads={product.downloads!} />
       </section>
     ))}
   </div>

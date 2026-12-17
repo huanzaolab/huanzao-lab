@@ -2,17 +2,16 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import IdeaCard from '../../components/IdeaCard.astro';
 import { siteConfig } from '../../config';
-import { ideas, voteMilestones } from '../../data/ideas';
-
-const sorted = [...ideas].sort((a, b) => b.votes - a.votes);
+import { ideas, ideaStatusNotes, voteMilestones, voteDisclaimer } from '../../data/ideas';
+const sorted = [...ideas].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 ---
-
-<BaseLayout title="想法墙" description="焕造实验室想法墙：做人民的工程师——你提需求，我来造。提出产品想法，评论投票，达到门槛就开发。">
+<BaseLayout title="想法墙" description="焕造实验室想法墙：收集真实问题、讨论方案、评估项目机会。投票只是关注度参考，不是开发承诺。">
   <div class="container">
     <section class="detail-head">
       <h1>想法墙</h1>
       <p class="lead">
-        {siteConfig.ideasSlogan}。任何人都可以提出产品想法，其他人评论、投票。
+        {siteConfig.ideasSlogan}。这里用于收集真实问题、讨论方案和评估项目机会：
+        你不需要提出完整产品方案，描述清楚问题、场景和现在的解决办法就很有价值。
         计票以 GitHub Discussion 的 👍 反应数为准。
       </p>
       <ul class="standards">
@@ -20,26 +19,33 @@ const sorted = [...ideas].sort((a, b) => b.votes - a.votes);
           <li><span class="check mono">{m.votes} 票</span>{m.label}</li>
         ))}
       </ul>
-      <p class="lead" style="margin-top: 16px">
-        前提：技术可行、成本合理、安全合法、不侵犯他人权益。
-        详细规则见博客《<a href="/blog/ideas-wall-rules">想法墙规则：你提需求，我来造</a>》。
-      </p>
+      <p class="lead" style="margin-top: 16px">{voteDisclaimer}</p>
     </section>
 
-    <section class="block">
-      <div class="section-head"><h2>征集中的想法</h2></div>
+    <section class="block" aria-labelledby="ideas-list">
+      <div class="section-head"><h2 id="ideas-list">正在调研与讨论的想法</h2></div>
       <div class="card-grid">
         {sorted.map((idea) => <IdeaCard idea={idea} />)}
       </div>
     </section>
 
-    <section class="block">
+    <section class="block" aria-labelledby="ideas-status">
+      <div class="section-head"><h2 id="ideas-status">状态说明</h2></div>
+      <dl class="legend">
+        {Object.entries(ideaStatusNotes).map(([status, note]) => (
+          <div><dt><span class="tag muted">{status}</span></dt><dd>{note}</dd></div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="block" aria-labelledby="ideas-boundary">
+      <div class="section-head"><h2 id="ideas-boundary">参与说明</h2></div>
       <div class="notice">
-        <p><strong>想提出你的想法？</strong></p>
-        <p>
-          提交入口筹备中。先把想法写清楚三件事：谁在什么场景下遇到了什么问题、
-          你期望的解决方式、可接受的价格。入口开放后即可提交，审核后上墙。
-        </p>
+        <p><strong>如何参与：</strong>目前没有单独的想法提交表单；请在现有想法的讨论区补充你的问题、场景与反馈，新的方向会经整理后上墙。</p>
+        <p>讨论与投票在 GitHub Discussions 公开进行；上墙内容会先整理审核。评论与投票仅用于需求判断，不收集不必要的个人信息。</p>
+        <p>提交想法不代表自动获得项目收益、股权、署名或版权；若将来采用你提供的代码、设计稿、图纸等具体创作，会另行明确许可、署名与合作方式。</p>
+        <p>请不要提交密码、隐私、保密材料或不适合公开的信息。提案可能被评估、调整、暂缓或不推进，不构成开发或商业化承诺；暂无固定回复周期，状态变化会在想法页更新。</p>
+        <p>详细说明见博客《<a href="/blog/ideas-wall-rules">想法墙规则</a>》。</p>
       </div>
     </section>
   </div>

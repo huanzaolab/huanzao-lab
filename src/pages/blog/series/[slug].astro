@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { series, type Series } from '../../../data/series';
+import { getProduct } from '../../../data/products';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return series
+    .map((s) => ({
+      params: { slug: s.slug },
+      props: {
+        series: s,
+        items: posts
+          .filter((p) => p.data.series === s.slug)
+          .sort((a, b) => (a.data.seriesOrder ?? 0) - (b.data.seriesOrder ?? 0)),
+      },
+    }))
+    .filter((r) => r.props.items.length > 0);
+}
+interface Props { series: Series; items: Awaited<ReturnType<typeof getCollection<'blog'>>> }
+const { series: s, items } = Astro.props;
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+const last = items.at(-1);
+const project = getProduct(s.relatedProject);
+---
+<BaseLayout title={`系列：${s.title}`} description={s.description} ogImage={s.cover}>
+  <div class="container">
+    <section class="detail-head">
+      <div class="tag-row">
+        <span class="tag">{s.status}</span>
+        <span class="tag muted">共 {items.length} 篇</span>
+        {last && <span class="tag muted">最近更新 {fmt(last.data.updatedDate ?? last.data.pubDate)}</span>}
+      </div>
+      <h1>{s.title}</h1>
+      <p class="lead">{s.description}</p>
+      {s.audience && <p class="lead">适合读者：{s.audience}</p>}
+      {project && <p class="lead">关联项目：<a href={`/products/${project.slug}`}>{project.name}</a></p>}
+      <p><a class="btn" href={`/blog/${items[0].id}`}>从第一篇开始阅读</a></p>
+    </section>
+
+    <section class="block" aria-labelledby="series-toc">
+      <div class="section-head"><h2 id="series-toc">系列目录</h2></div>
+      <ol class="series-list">
+        {items.map((post, i) => (
+          <li>
+            <span class="mono">{post.data.seriesOrder ?? i + 1}</span>
+            <div>
+              <h3><a href={`/blog/${post.id}`}>{post.data.title}</a></h3>
+              <p>{post.data.description}</p>
+              <div class="card-meta"><time datetime={fmt(post.data.pubDate)}>{fmt(post.data.pubDate)}</time></div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <p style="margin-top: 40px"><a href="/blog">← 返回博客</a></p>
+  </div>
+</BaseLayout>

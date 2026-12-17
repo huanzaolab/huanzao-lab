@@ -1,31 +1,70 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { series } from '../../data/series';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
+const seriesCards = series
+  .map((s) => {
+    const items = posts
+      .filter((p) => p.data.series === s.slug)
+      .sort((a, b) => (a.data.seriesOrder ?? 0) - (b.data.seriesOrder ?? 0));
+    return { ...s, items, count: items.length, last: items.at(-1) };
+  })
+  .filter((s) => s.count > 0);
+const featured = posts.filter((p) => p.data.featured).slice(0, 3);
+const categories = [...new Set(posts.map((p) => p.data.category))];
 ---
-
-<BaseLayout title="博客" description="焕造实验室博客：产品开发过程、测试数据、技术笔记与复盘。">
+<BaseLayout title="博客" description="焕造实验室博客：开发日志、技术文章、经验复盘与系列教程。">
   <div class="container">
     <section class="detail-head">
       <h1>博客</h1>
-      <p class="lead">产品开发过程、测试数据、技术笔记与复盘，都写在这里。</p>
+      <p class="lead">
+        开发日志、技术文章、经验复盘和系列教程都写在这里，
+        记录项目从想法、原型到发布的真实过程。
+        <a href="/rss.xml">RSS 订阅</a>
+      </p>
+      {posts.length >= 8 && categories.length > 1 && (
+        <div class="tag-row" aria-label="文章分类">
+          {categories.map((c) => <span class="tag muted">{c}</span>)}
+        </div>
+      )}
     </section>
-    <div class="post-list">
-      {posts.map((post) => (
-        <article class="post-item">
-          <div class="post-meta">
-            <span>{fmt(post.data.pubDate)}</span>
-            <span>{post.data.category}</span>
-            {post.data.tags.map((tag) => <span class="tag muted">{tag}</span>)}
-          </div>
-          <h3><a href={`/blog/${post.id}`}>{post.data.title}</a></h3>
-          <p>{post.data.description}</p>
-        </article>
-      ))}
-    </div>
+
+    {seriesCards.length > 0 && (
+      <section class="block" aria-labelledby="blog-series">
+        <div class="section-head"><h2 id="blog-series">系列教程</h2></div>
+        <div class="card-grid">
+          {seriesCards.map((s) => (
+            <article class="card">
+              {s.cover && <img class="card-cover" src={s.cover} alt={s.coverAlt ?? ''} loading="lazy" />}
+              <div class="tag-row"><span class="tag">{s.status}</span><span class="tag muted">{s.count} 篇</span></div>
+              <h3><a href={`/blog/series/${s.slug}`}>{s.title}</a></h3>
+              <p>{s.description}</p>
+              {s.last && <div class="card-meta">最近更新 {fmt(s.last.data.updatedDate ?? s.last.data.pubDate)}</div>}
+              <div class="card-foot">
+                <a href={`/blog/${s.items[0].id}`}>从第一篇开始 →</a>
+                {' · '}<a href={`/blog/series/${s.slug}`}>系列目录</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {featured.length > 0 && (
+      <section class="block" aria-labelledby="blog-featured">
+        <div class="section-head"><h2 id="blog-featured">精选文章</h2></div>
+        <div class="post-list">{featured.map((post) => <PostCard post={post} />)}</div>
+      </section>
+    )}
+
+    <section class="block" aria-labelledby="blog-latest">
+      <div class="section-head"><h2 id="blog-latest">最新文章</h2></div>
+      <div class="post-list">{posts.map((post) => <PostCard post={post} />)}</div>
+    </section>
   </div>
 </BaseLayout>

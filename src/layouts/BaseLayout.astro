@@ -1,13 +1,18 @@
 ---
 import '../styles/global.css';
-import { siteConfig, giscusConfig, giscusReady } from '../config';
+import { siteConfig, profile, activeSocials, giscusConfig, giscusReady } from '../config';
 
 interface Props {
   title?: string;
   description?: string;
+  /** 社交分享图（可选，站内路径或完整 URL） */
+  ogImage?: string;
+  ogType?: 'website' | 'article';
 }
 
-const { title, description = siteConfig.description } = Astro.props;
+const { title, description = siteConfig.description, ogImage, ogType = 'website' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).toString();
+const ogImageUrl = ogImage ? new URL(ogImage, Astro.site ?? Astro.url.origin).toString() : undefined;
 const pageTitle = title
   ? `${title} · ${siteConfig.name} ${siteConfig.nameEn}`
   : `${siteConfig.name} ${siteConfig.nameEn} · ${siteConfig.slogan}`;
@@ -32,9 +37,15 @@ const isActive = (href: string) =>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={`${siteConfig.name} ${siteConfig.nameEn}`} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="author" content={profile.name} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={`${siteConfig.name}博客`} href="/rss.xml" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f8fa" />
@@ -52,6 +63,7 @@ const isActive = (href: string) =>
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
     <header class="site-header">
       <div class="container">
         <a class="logo" href="/">
@@ -64,7 +76,7 @@ const isActive = (href: string) =>
         <div class="header-actions">
           <nav class="site-nav" aria-label="主导航">
             {nav.map((item) => (
-              <a href={item.href} class={isActive(item.href) ? 'active' : undefined}>
+              <a href={item.href} class={isActive(item.href) ? 'active' : undefined} aria-current={isActive(item.href) ? 'page' : undefined}>
                 {item.label}
               </a>
             ))}
@@ -83,7 +95,7 @@ const isActive = (href: string) =>
       </div>
     </header>
 
-    <main>
+    <main id="main">
       <slot />
     </main>
 
@@ -93,7 +105,14 @@ const isActive = (href: string) =>
           <div>
             <strong style="color: var(--text)">{siteConfig.name} {siteConfig.nameEn}</strong>
             <div>{siteConfig.slogan} · {siteConfig.ideasSlogan}</div>
-            <div>by {siteConfig.author}</div>
+            <div>由 {profile.name} 个人维护</div>
+            {activeSocials.length > 0 && (
+              <div class="footer-socials">
+                {activeSocials.map((s) => (
+                  <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
+                ))}
+              </div>
+            )}
           </div>
           <nav class="footer-links" aria-label="页脚导航">
             {nav.map((item) => <a href={item.href}>{item.label}</a>)}

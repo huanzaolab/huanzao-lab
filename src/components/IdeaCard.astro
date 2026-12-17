@@ -1,29 +1,22 @@
 ---
 import type { Idea } from '../data/ideas';
-
 interface Props { idea: Idea }
 const { idea } = Astro.props;
 const target = 100;
 const pct = Math.min(100, Math.round((idea.votes / target) * 100));
 ---
-
 <article class="card" data-idea-number={idea.discussionNumber}>
-  <div>
-    <span class="tag">{idea.status}</span>
-    {idea.example && <span class="tag warn">示例</span>}
-  </div>
+  <div class="tag-row"><span class="tag">{idea.status}</span></div>
   <h3><a href={`/ideas/${idea.slug}`}>{idea.title}</a></h3>
   <p>{idea.problem}</p>
   <div>
-    <div class="progress" role="progressbar" aria-valuenow={idea.votes} aria-valuemin="0" aria-valuemax={target}>
+    <div class="progress" role="progressbar" aria-label="关注度（票数）" aria-valuenow={idea.votes} aria-valuemin="0" aria-valuemax={target}>
       <span class="progress-fill" style={`width: ${pct}%`}></span>
     </div>
     <div class="vote-meta">
       <span class="vote-count">{idea.votes} 票</span>
-      <span>目标 {target} 票开发原型</span>
+      <span>关注度参考 · 更新于 {idea.updatedAt}</span>
     </div>
   </div>
-  <div class="card-foot">
-    <a href={`/ideas/${idea.slug}`}>去投票 / 评论 →</a>
-  </div>
+  <div class="card-foot"><a href={`/ideas/${idea.slug}`}>参与讨论 / 投票 →</a></div>
 </article>

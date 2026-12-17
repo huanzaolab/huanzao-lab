@@ -1,0 +1,35 @@
+---
+import type { DownloadItem } from '../data/products';
+interface Props { downloads: DownloadItem[] }
+const { downloads } = Astro.props;
+---
+<div class="table-scroll">
+  <table class="downloads">
+    <thead>
+      <tr><th>文件</th><th>类型</th><th>版本</th><th>日期</th><th>大小</th><th>说明</th><th>状态</th></tr>
+    </thead>
+    <tbody>
+      {downloads.map((file) => (
+        <tr>
+          <td>{file.name}</td>
+          <td>{file.type}</td>
+          <td class="mono">{file.version ?? '—'}</td>
+          <td class="mono">{file.date ?? '—'}</td>
+          <td class="mono">{file.size ?? '—'}</td>
+          <td>
+            {file.description}
+            {file.appliesTo && <div class="cell-note">适用：{file.appliesTo}</div>}
+            {file.license && <div class="cell-note">许可：{file.license}</div>}
+          </td>
+          <td>
+            {file.status === '可下载' && file.url ? (
+              <a href={file.url} target="_blank" rel="noopener noreferrer">下载</a>
+            ) : (
+              <span class="tag warn">{file.status}</span>
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

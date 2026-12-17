@@ -1,49 +1,74 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { siteConfig } from '../config';
-const { contact } = siteConfig;
+import SocialLinks from '../components/SocialLinks.astro';
+import { siteConfig, profile } from '../config';
 ---
-
-<BaseLayout title="关于" description="关于焕造实验室 HUANZAO LAB：独立设计，认真造物。做人民的工程师——你提需求，我来造。">
+<BaseLayout title="关于" description={`关于${profile.name}与${siteConfig.name}：个人维护的项目展示、用户共创与产品探索空间。`}>
   <div class="container">
     <section class="detail-head">
-      <h1>关于{siteConfig.name}</h1>
-      <p class="lead">{siteConfig.nameEn} · {siteConfig.slogan}</p>
+      <h1>关于</h1>
+      <nav class="page-toc" aria-label="本页目录">
+        <a href="#about-me">关于我</a>
+        <a href="#about-site">关于本站</a>
+      </nav>
     </section>
 
-    <section class="block">
-      <div class="section-head"><h2>我们在做什么</h2></div>
-      <p class="lead">
-        焕造实验室是一个独立硬件产品工作室。这里展示我们设计的产品，
-        提供齐全的资料下载，也公开每个产品的开发过程。
-        参数以实测为准，文档和版本记录公开。
-      </p>
-      <p class="lead">
-        我们也开了一个<a href="/ideas">想法墙</a>：{siteConfig.ideasSlogan}。
-        任何人都可以提出产品想法，票数达到门槛，我们就认真评估并开发。
-      </p>
+    <section class="block about-part" id="about-me" aria-labelledby="about-me-title">
+      <div class="section-head"><h2 id="about-me-title">关于我</h2></div>
+      <p class="lead"><strong>{profile.name}</strong>{profile.role && <> · {profile.role}</>}</p>
+      {profile.intro && <p class="lead">{profile.intro}</p>}
+      {profile.focusAreas.length > 0 && (
+        <>
+          <h3>关注方向</h3>
+          <div class="tag-row">{profile.focusAreas.map((f) => <span class="tag muted">{f}</span>)}</div>
+        </>
+      )}
+      {profile.workingStyle.length > 0 && (
+        <>
+          <h3>做项目的方式</h3>
+          <ul>{profile.workingStyle.map((w) => <li>{w}</li>)}</ul>
+        </>
+      )}
+      {profile.exploring && (
+        <>
+          <h3>当前在探索</h3>
+          <p class="lead">{profile.exploring}</p>
+        </>
+      )}
+      {profile.collaboration && <p class="lead">{profile.collaboration}</p>}
+      <h3>联系方式</h3>
+      <SocialLinks />
+      <p class="lead">也可以通过<a href="/ideas">想法墙</a>的讨论区补充问题与反馈。</p>
     </section>
 
-    <section class="block">
-      <div class="section-head"><h2>做事原则</h2></div>
+    <hr class="part-divider" />
+
+    <section class="block about-part" id="about-site" aria-labelledby="about-site-title">
+      <div class="section-head"><h2 id="about-site-title">关于本站</h2></div>
+      <p class="lead">
+        {siteConfig.name}（{siteConfig.nameEn}）由{profile.name}个人发起并维护，
+        用于展示个人项目与开发过程、分享博客与教程、提供项目资料，
+        并通过想法墙收集真实问题和用户反馈。项目包括硬件、软件、工具与实验等类型，
+        阶段与进度会尽量如实更新。
+      </p>
+      <h3>想法墙是做什么的</h3>
+      <p class="lead">
+        想法墙用于理解真实需求、讨论方案和评估项目机会。有价值的想法可能进入调研、
+        原型或商业化探索，但投票和评论只是判断参考，不保证每条建议都会开发；
+        是否推进还要综合需求真实性、可行性、成本、安全、供应链与个人时间等因素。
+      </p>
+      <h3>关于 OPC</h3>
+      <p class="lead">
+        长期来看，我在探索个人创业与 OPC（一人公司）的可能性；
+        目前这仍是探索方向，网站由个人维护，不代表已经成立公司或团队。
+      </p>
+      <h3>做事原则</h3>
       <ul>
-        <li><strong>参数只说实测的</strong>：设计目标和实测结果分开写，不拿目标冒充结果。</li>
-        <li><strong>资料和产品一起交付</strong>：手册、规格、固件、版本说明，缺一不算完成。</li>
-        <li><strong>阶段如实标注</strong>：概念、原型、工程样机、Beta、正式发布，不夸大进度。</li>
-        <li><strong>听用户的</strong>：想法墙的票数和评论，是我们决定做什么产品的重要依据。</li>
+        <li><strong>参数只说实测的</strong>：设计目标和实测结果分开写。</li>
+        <li><strong>阶段如实标注</strong>：想法、调研、原型、开发中、测试、已发布、暂停，不夸大进度。</li>
+        <li><strong>资料随项目公开</strong>：手册、规格、固件与版本记录在资料下载中心汇总。</li>
+        <li><strong>反馈用于判断</strong>：想法墙的讨论与票数是需求判断的参考，不是自动立项承诺。</li>
       </ul>
     </section>
-
-    <section class="block">
-      <div class="section-head"><h2>联系方式</h2></div>
-      <ul>
-        <li>邮箱：{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : '待公布'}</li>
-        <li>GitHub：{contact.github ? <a href={contact.github}>{contact.github}</a> : '待公布'}</li>
-        <li>B 站：{contact.bilibili ? <a href={contact.bilibili}>{contact.bilibili}</a> : '待公布'}</li>
-      </ul>
-      <p class="lead">产品问题、想法建议，欢迎通过以上渠道或想法墙评论区联系。</p>
-    </section>
-
-    <p style="margin-top: 48px">by {siteConfig.author}</p>
   </div>
 </BaseLayout>
